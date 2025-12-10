@@ -38,7 +38,7 @@ stages:
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'pipeline1'
-              scriptType: 'bash'
+              scriptType: 'ps'
               scriptLocation: 'inlineScript'
               inlineScript: |
                 az group create -n ${{ variables.resourceGroup }} -l ${{ variables.location }}

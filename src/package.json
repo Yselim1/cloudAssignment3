@@ -2,9 +2,10 @@
   "name": "statuschecker",
   "version": "1.0.0",
   "dependencies": {
+    "@azure/app-configuration": "^1.9.0",
     "@azure/identity": "^2.0.1",
-    "@azure/app-configuration": "^2.0.1",
     "@azure/cosmos": "^4.12.0",
-    "axios": "^1.6.0"
+    "axios": "^1.6.0",
+    "uuid": "^9.0.0"
   }
 }

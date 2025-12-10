@@ -21,6 +21,7 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   kind: 'functionapp'
   properties: {
     siteConfig: {
+      pythonVersion: '3.10'
       appSettings: [
         {
           name: 'FUNCTIONS_WORKER_RUNTIME'

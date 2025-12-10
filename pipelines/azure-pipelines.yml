@@ -19,15 +19,18 @@ stages:
   jobs:
   - job: BuildFunction
     steps:
-    - task: UsePythonVersion@0
+    
+    # Node.js
+    - task: NodeTool@0
       inputs:
-        versionSpec: '3.x'
+        versionSpec: '18.x'
+      displayName: 'Use Node.js 18'
 
+    # Install dependencies
     - script: |
-        python -m venv .venv
-        source .venv/bin/activate
-        pip install -r src/requirements.txt
-      displayName: 'Install dependencies'
+        cd src
+        npm install
+      displayName: 'Install Node.js dependencies'
     
     - powershell: |
         $source = "$(System.DefaultWorkingDirectory)\src\*"
@@ -89,5 +92,5 @@ stages:
               appType: 'functionApp'
               appName: '$(functionAppName)'
               package: '$(System.DefaultWorkingDirectory)/functionapp.zip'
-              runtimeStack: 'PYTHON|3.10'
+              runtimeStack: 'NODE|18'
               deploymentMethod: 'runFromPackage'

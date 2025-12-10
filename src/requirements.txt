@@ -1,6 +1,0 @@
-azure-functions
-azure-identity
-azure-keyvault-secrets
-azure-appconfiguration
-azure-cosmos
-requests

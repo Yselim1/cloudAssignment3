@@ -30,8 +30,8 @@ resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2023-04-15' = {
 
 // SQL Database
 resource sqlDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2023-04-15' = {
-  parent: cosmosAccount
   name: databaseName
+  parent: cosmosAccount
   properties: {
     resource: {
       id: databaseName
@@ -41,21 +41,17 @@ resource sqlDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2023-04
 
 // SQL Container
 resource sqlContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2023-04-15' = {
-  name: '${cosmosAccount.name}/${databaseName}/${containerName}'
+  name: containerName
+  parent: sqlDatabase
   properties: {
     resource: {
       id: containerName
       partitionKey: {
-        paths: [
-          '/url'
-        ]
+        paths: ['/url']
         kind: 'Hash'
       }
     }
   }
-  dependsOn: [
-    sqlDatabase
-  ]
 }
 
 // Outputs

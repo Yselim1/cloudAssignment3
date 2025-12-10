@@ -14,18 +14,18 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   kind: 'StorageV2'
 }
 
-// Windows Function App (Consumption)
+// Windows Function App (Consumption) for Node.js
 resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   name: functionAppName
   location: location
   kind: 'functionapp'
   properties: {
     siteConfig: {
-      pythonVersion: '3.10'
+      linuxFxVersion: 'NODE|18'       // Node.js 18 runtime
       appSettings: [
         {
           name: 'FUNCTIONS_WORKER_RUNTIME'
-          value: 'python'
+          value: 'node'
         }
         {
           name: 'AzureWebJobsStorage'
@@ -46,7 +46,6 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
     storage
   ]
 }
-
 
 output functionAppId string = functionApp.id
 output functionPrincipalId string = functionApp.identity.principalId

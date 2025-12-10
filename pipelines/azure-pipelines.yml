@@ -74,10 +74,13 @@ stages:
                     keyVaultName=$keyVaultName `
                   --mode Incremental
           # Wait for Function App host to initialize
-          - script: |
-              Write-Host "Waiting 30 seconds for Function App host to be ready..."
-              Start-Sleep -Seconds 30
-            displayName: 'Wait for Function App'        
+          - task: PowerShell@2
+            inputs:
+              targetType: 'inline'
+              script: |
+                Write-Host "Waiting 30 seconds for Function App host to be ready..."
+                Start-Sleep -Seconds 30
+            displayName: 'Wait for Function App'      
 
           # Deploy Function App Code
           - task: AzureFunctionApp@1

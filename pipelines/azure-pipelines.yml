@@ -51,6 +51,7 @@ stages:
                 $cosmosAccountName = "$(cosmosAccountName)"
                 $appConfigName = "$(appConfigName)"
                 $keyVaultName = "$(keyVaultName)"
+                $tenantObjectId = az account show --query tenantId -o tsv
 
                 az deployment group create `
                   -g $rg `
@@ -60,6 +61,7 @@ stages:
                     storageAccountName=$storageAccountName `
                     cosmosAccountName=$cosmosAccountName `
                     appConfigName=$appConfigName `
+                    tenantObjectId=$tenantObjectId `
                     keyVaultName=$keyVaultName `
                   --mode Incremental
 

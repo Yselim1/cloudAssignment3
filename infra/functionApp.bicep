@@ -28,7 +28,7 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
         }
         {
           name: 'AzureWebJobsStorage'
-          value: storage.listKeys().keys[0].value
+          value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=core.windows.net'
         }
         {
           name: 'WEBSITE_RUN_FROM_PACKAGE'
@@ -45,6 +45,7 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
     storage
   ]
 }
+
 
 output functionAppId string = functionApp.id
 output functionPrincipalId string = functionApp.identity.principalId

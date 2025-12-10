@@ -2,7 +2,7 @@ trigger:
 - master
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: MySelfHostedPool
 
 variables:
   functionAppName: 'statuschecker-yavuz-001'

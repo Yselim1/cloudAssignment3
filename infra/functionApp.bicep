@@ -12,13 +12,16 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   kind: 'StorageV2'
 }
 
-// 2. Create the App Service Plan (Serverless Linux)
+//App Service Plan 
 resource hostingPlan 'Microsoft.Web/serverfarms@2021-03-01' = {
   name: '${functionAppName}-plan'
   location: location
   sku: {
-    name: 'Y1'
-    tier: 'Dynamic'
+    name: 'B1'      // Basic Tier (Not Free, but available)
+    tier: 'Basic'
+    size: 'B1'
+    family: 'B'
+    capacity: 1
   }
   kind: 'linux'
   properties: {

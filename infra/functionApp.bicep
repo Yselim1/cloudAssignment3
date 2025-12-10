@@ -1,10 +1,8 @@
-targetScope = 'resourceGroup'
-
-param location string = resourceGroup().location
-param storageAccountName string
+param location string
 param functionAppName string
+param storageAccountName string
 
-// Storage Account
+// 1. Create the Storage Account here (since main.bicep passes the name)
 resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   name: storageAccountName
   location: location
@@ -14,30 +12,52 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   kind: 'StorageV2'
 }
 
-// Function App (Windows Consumption)
+// 2. Create the App Service Plan (Serverless Linux)
+resource hostingPlan 'Microsoft.Web/serverfarms@2021-03-01' = {
+  name: '${functionAppName}-plan'
+  location: location
+  sku: {
+    name: 'Y1'
+    tier: 'Dynamic'
+  }
+  kind: 'linux'
+  properties: {
+    reserved: true // Required for Linux
+  }
+}
+
+// 3. Create the Function App (Linux + Python + Correct Settings)
 resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   name: functionAppName
   location: location
-  kind: 'functionapp'
+  kind: 'functionapp,linux' // Fix: Must be linux
   properties: {
     httpsOnly: true
+    serverFarmId: hostingPlan.id
+    siteConfig: {
+      linuxFxVersion: 'PYTHON|3.11' // Fix: Match your Python version
+      use32BitWorkerProcess: false
+      appSettings: [
+        {
+          name: 'AzureWebJobsStorage'
+          // FIX: This generates the full Connection String required by Azure
+          value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
+        }
+        {
+          name: 'FUNCTIONS_WORKER_RUNTIME'
+          value: 'python' // Fix: Match your pipeline code
+        }
+        {
+          name: 'WEBSITE_RUN_FROM_PACKAGE'
+          value: '1'
+        }
+      ]
+    }
   }
   identity: {
-  type: 'SystemAssigned'
-}
-}
-
-// App Settings
-resource appSettings 'Microsoft.Web/sites/config@2023-01-01' = {
-  parent: functionApp
-  name: 'appsettings'
-  properties: {
-    AzureWebJobsStorage: storage.listKeys().keys[0].value
-    FUNCTIONS_WORKER_RUNTIME: 'node'
-    WEBSITE_RUN_FROM_PACKAGE: '1'
+    type: 'SystemAssigned'
   }
-  
 }
 
+// Output the ID so main.bicep can pass it to Key Vault
 output functionPrincipalId string = functionApp.identity.principalId
-

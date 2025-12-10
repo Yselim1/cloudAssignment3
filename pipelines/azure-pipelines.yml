@@ -5,13 +5,13 @@ pool:
   name: MySelfHostedPool
 
 variables:
-  functionAppName: 'statuschecker-yavuz-001-cus'  
-  resourceGroup: 'YavuzSelim-HW-DevOps-RG-CUS'    
-  location: 'centralus'                           
-  storageAccountName: 'yvzstoragecus123'
-  cosmosAccountName: 'yvz-cosmos-cus-123'
-  appConfigName: 'yvz-appconfig-cus-123'
-  keyVaultName: 'yvz-kv-cus-123'                
+  functionAppName: 'statuschecker-yavuz-001'
+  resourceGroup: 'YavuzSelim-HW-DevOps-RG-EUS'
+  location: 'eastus'
+  storageAccountName: 'yvzstorage123'
+  cosmosAccountName: 'yvz-cosmos-123'
+  appConfigName: 'yvz-appconfig-123'
+  keyVaultName: 'yvz-kv-123'
 
 stages:
 - stage: Build
@@ -21,6 +21,7 @@ stages:
     - task: UsePythonVersion@0
       inputs:
         versionSpec: '3.x'
+
     - script: |
         python -m venv .venv
         source .venv/bin/activate
@@ -35,38 +36,39 @@ stages:
       runOnce:
         deploy:
           steps:
+
+          # Deploy Bicep Infrastructure
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'pipeline1'
               scriptType: 'ps'
               scriptLocation: 'inlineScript'
               inlineScript: |
-                # Set variables from pipeline
-                $rg = "${{ variables.resourceGroup }}"
-                $location = "${{ variables.location }}"
-                $functionAppName = "${{ variables.functionAppName }}"
-                $storageAccountName = "${{ variables.storageAccountName }}"
-                $cosmosAccountName = "${{ variables.cosmosAccountName }}"
-                $appConfigName = "${{ variables.appConfigName }}"
-                $keyVaultName = "${{ variables.keyVaultName }}"
-                $tenantObjectId = az account show --query tenantId -o tsv
+                $rg = "$(resourceGroup)"
+                $location = "$(location)"
+                $functionAppName = "$(functionAppName)"
+                $storageAccountName = "$(storageAccountName)"
+                $cosmosAccountName = "$(cosmosAccountName)"
+                $appConfigName = "$(appConfigName)"
+                $keyVaultName = "$(keyVaultName)"
 
                 az deployment group create `
-                -g $rg `
-                --template-file infra/main.bicep  `
-                --parameters `
-                  functionAppName=$functionAppName `
-                  storageAccountName=$storageAccountName `
-                  cosmosAccountName=$cosmosAccountName `
-                  appConfigName=$appConfigName `
-                  keyVaultName=$keyVaultName `
-                  tenantObjectId=$tenantObjectId `
-                  cosmosLocation='northeurope' `
-                --mode Incremental
+                  -g $rg `
+                  --template-file infra/main.bicep `
+                  --parameters `
+                    functionAppName=$functionAppName `
+                    storageAccountName=$storageAccountName `
+                    cosmosAccountName=$cosmosAccountName `
+                    appConfigName=$appConfigName `
+                    keyVaultName=$keyVaultName `
+                  --mode Incremental
 
+          # Deploy Function App Code
           - task: AzureFunctionApp@1
             inputs:
               azureSubscription: 'pipeline1'
               appType: 'functionAppLinux'
-              appName: ${{ variables.functionAppName }}
+              appName: '$(functionAppName)'
               package: '$(System.DefaultWorkingDirectory)/src'
+              runtimeStack: 'PYTHON|3.11'
+              deploymentMethod: 'runFromPackage'

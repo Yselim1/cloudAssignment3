@@ -8,7 +8,6 @@ param cosmosAccountName string
 param keyVaultName string
 param appConfigName string
 param tenantObjectId string
-param cosmosLocation string
 
 // Function App
 module functionApp './functionApp.bicep' = {
@@ -24,7 +23,7 @@ module functionApp './functionApp.bicep' = {
 module cosmos './cosmos.bicep' = {
   name: 'cosmos'
   params: {
-    location: cosmosLocation
+    location: location
     cosmosAccountName: cosmosAccountName
   }
 }

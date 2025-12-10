@@ -51,16 +51,17 @@ stages:
                 $keyVaultName = "${{ variables.keyVaultName }}"
                 $tenantObjectId = az account show --query tenantId -o tsv
 
-
-                $parameters = @{
-                functionAppName = $functionAppName
-                storageAccountName = $storageAccountName
-                cosmosAccountName = $cosmosAccountName
-                appConfigName = $appConfigName
-                keyVaultName = $keyVaultName
-                tenantObjectId = $tenantObjectId
-                }
-                az deployment group create -g $rg --template-file infra/main.bicep --parameters $parameters
+                az deployment group create `
+                -g $rg `
+                --template-file infra/main.bicep `
+                --parameters `
+                  functionAppName=$functionAppName `
+                  storageAccountName=$storageAccountName `
+                  cosmosAccountName=$cosmosAccountName `
+                  appConfigName=$appConfigName `
+                  keyVaultName=$keyVaultName `
+                  tenantObjectId=$tenantObjectId `
+                --mode Incremental
 
           - task: AzureFunctionApp@1
             inputs:

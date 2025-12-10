@@ -37,7 +37,7 @@ stages:
           steps:
           - task: AzureCLI@2
             inputs:
-              azureSubscription: 'Azure subscription 1'
+              azureSubscription: 'pipeline1'
               scriptType: 'bash'
               scriptLocation: 'inlineScript'
               inlineScript: |
@@ -52,7 +52,7 @@ stages:
                                keyVaultName=${{ variables.keyVaultName }}
           - task: AzureFunctionApp@1
             inputs:
-              azureSubscription: 'Azure subscription 1'
+              azureSubscription: 'pipeline1'
               appType: 'functionAppLinux'
               appName: ${{ variables.functionAppName }}
               package: '$(System.DefaultWorkingDirectory)/src'

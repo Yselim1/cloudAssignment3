@@ -12,6 +12,7 @@ variables:
   cosmosAccountName: 'yvz-cosmos-123'
   appConfigName: 'yvz-appconfig-123'
   keyVaultName: 'yvz-kv-123'
+  cosmosLocation: 'north europe'
 
 stages:
 - stage: Build
@@ -52,7 +53,7 @@ stages:
                 $appConfigName = "$(appConfigName)"
                 $keyVaultName = "$(keyVaultName)"
                 $tenantObjectId = az account show --query tenantId -o tsv
-
+                $cosmosLocation = $cosmosLocation
                 az deployment group create `
                   -g $rg `
                   --template-file infra/main.bicep `
@@ -62,6 +63,7 @@ stages:
                     cosmosAccountName=$cosmosAccountName `
                     appConfigName=$appConfigName `
                     tenantObjectId=$tenantObjectId `
+                    cosmosLocation=$cosmosLocation `
                     keyVaultName=$keyVaultName `
                   --mode Incremental
 

@@ -9,9 +9,9 @@ variables:
   resourceGroup: 'YavuzSelim-HW-DevOps-RG-EUS'
   location: 'eastus'
   storageAccountName: 'yvzstorage123'
-  cosmosAccountName: 'yvz-cosmos-123'
+  cosmosAccountName: 'yvz-cosmos-123-new'
   appConfigName: 'yvz-appconfig-123-new'
-  keyVaultName: 'yvz-kv-123'
+  keyVaultName: 'yvz-kv-123-new'
   cosmosLocation: 'north europe'
 
 stages:

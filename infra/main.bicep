@@ -8,7 +8,7 @@ param cosmosAccountName string
 param keyVaultName string
 param appConfigName string
 param tenantObjectId string
-param cosmosLocation string = 'northeurope'
+param cosmosLocation string
 
 // Function App
 module functionApp './functionApp.bicep' = {

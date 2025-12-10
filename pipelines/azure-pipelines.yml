@@ -49,7 +49,8 @@ stages:
                 $cosmosAccountName = "${{ variables.cosmosAccountName }}"
                 $appConfigName = "${{ variables.appConfigName }}"
                 $keyVaultName = "${{ variables.keyVaultName }}"
-                
+                $tenantObjectId = az account show --query tenantId -o tsv
+
                 az group create -n $rg -l $location
                 az deployment group create `
                 -g $rg `
@@ -58,6 +59,7 @@ stages:
                              storageAccountName=$storageAccountName `
                              cosmosAccountName=$cosmosAccountName `
                              appConfigName=$appConfigName `
+                             tenantObjectId=$tenantObjectId `
                              keyVaultName=$keyVaultName
           - task: AzureFunctionApp@1
             inputs:

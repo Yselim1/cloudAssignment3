@@ -21,7 +21,7 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   kind: 'functionapp'
   properties: {
     siteConfig: {
-      linuxFxVersion: 'NODE|18'       // Node.js 18 runtime
+      nodeVersion: '~18'      // Node.js 18 runtime
       appSettings: [
         {
           name: 'FUNCTIONS_WORKER_RUNTIME'

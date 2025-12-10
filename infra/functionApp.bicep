@@ -22,6 +22,9 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   properties: {
     httpsOnly: true
   }
+  identity: {
+  type: 'SystemAssigned'
+}
 }
 
 // App Settings
@@ -33,4 +36,8 @@ resource appSettings 'Microsoft.Web/sites/config@2023-01-01' = {
     FUNCTIONS_WORKER_RUNTIME: 'node'
     WEBSITE_RUN_FROM_PACKAGE: '1'
   }
+  
 }
+
+output functionPrincipalId string = functionApp.identity.principalId
+

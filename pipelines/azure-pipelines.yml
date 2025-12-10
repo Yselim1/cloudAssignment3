@@ -89,5 +89,5 @@ stages:
               appType: 'functionApp'
               appName: '$(functionAppName)'
               package: '$(System.DefaultWorkingDirectory)/functionapp.zip'
-              runtimeStack: 'PYTHON|3.11'
+              runtimeStack: 'PYTHON|3.10'
               deploymentMethod: 'runFromPackage'

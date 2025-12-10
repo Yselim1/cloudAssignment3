@@ -28,6 +28,11 @@ stages:
         source .venv/bin/activate
         pip install -r src/requirements.txt
       displayName: 'Install dependencies'
+    
+    - script: |
+        cd src
+        zip -r ../functionapp.zip *
+      displayName: 'Package function app'  
 
 - stage: Deploy
   jobs:
@@ -66,13 +71,18 @@ stages:
                     cosmosLocation=$cosmosLocation `
                     keyVaultName=$keyVaultName `
                   --mode Incremental
+          # Wait for Function App host to initialize
+          - script: |
+              Write-Host "Waiting 30 seconds for Function App host to be ready..."
+              Start-Sleep -Seconds 30
+            displayName: 'Wait for Function App'        
 
           # Deploy Function App Code
           - task: AzureFunctionApp@1
             inputs:
               azureSubscription: 'pipeline1'
-              appType: 'functionAppLinux'
+              appType: 'functionApp'
               appName: '$(functionAppName)'
-              package: '$(System.DefaultWorkingDirectory)/src'
+              package: '$(System.DefaultWorkingDirectory)/functionapp.zip'
               runtimeStack: 'PYTHON|3.11'
               deploymentMethod: 'runFromPackage'

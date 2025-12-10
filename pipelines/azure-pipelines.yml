@@ -55,11 +55,12 @@ stages:
                 az deployment group create `
                 -g $rg `
                 --template-file infra/main.bicep `
+                --mode Incremental `
                 --parameters functionAppName=$functionAppName `
                              storageAccountName=$storageAccountName `
                              cosmosAccountName=$cosmosAccountName `
                              appConfigName=$appConfigName `
-                             tenantObjectId=$tenantObjectId `
+                             tenantObjectId=$tenantObjectId
                              keyVaultName=$keyVaultName
           - task: AzureFunctionApp@1
             inputs:

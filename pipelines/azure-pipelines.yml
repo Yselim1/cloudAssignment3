@@ -61,6 +61,7 @@ stages:
                   appConfigName=$appConfigName `
                   keyVaultName=$keyVaultName `
                   tenantObjectId=$tenantObjectId `
+                  cosmosLocation='northeurope' `
                 --mode Incremental
 
           - task: AzureFunctionApp@1

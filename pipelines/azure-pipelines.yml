@@ -6,7 +6,7 @@ pool:
 
 variables:
   functionAppName: 'statuschecker-yavuz-001
-  resourceGroup: 'YavuzSelim-HW-DevOps--RG'     
+  resourceGroup: 'YavuzSelim-HW-DevOpss-RG'     
   location: 'northeurope'                         
   storageAccountName: 'yvzstorage123'           
   cosmosAccountName: 'yvz-cosmos-123'          

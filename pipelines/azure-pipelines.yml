@@ -29,10 +29,12 @@ stages:
         pip install -r src/requirements.txt
       displayName: 'Install dependencies'
     
-    - script: |
-        cd src
-        zip -r ../functionapp.zip *
-      displayName: 'Package function app'  
+    - powershell: |
+        $source = "$(System.DefaultWorkingDirectory)\src\*"
+        $destination = "$(System.DefaultWorkingDirectory)\functionapp.zip"
+        Write-Host "Packaging Function App..."
+        Compress-Archive -Path $source -DestinationPath $destination -Force
+      displayName: 'Package Function App (Windows)'
 
 - stage: Deploy
   jobs:

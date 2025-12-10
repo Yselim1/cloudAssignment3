@@ -53,7 +53,7 @@ stages:
                 $appConfigName = "$(appConfigName)"
                 $keyVaultName = "$(keyVaultName)"
                 $tenantObjectId = az account show --query tenantId -o tsv
-                $cosmosLocation = $cosmosLocation
+                $cosmosLocation = "$(cosmosLocation)"
                 az deployment group create `
                   -g $rg `
                   --template-file infra/main.bicep `

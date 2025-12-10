@@ -14,28 +14,37 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   kind: 'StorageV2'
 }
 
-// Function App – Flex Consumption (NO serverfarm)
+// Windows Function App (Consumption)
 resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   name: functionAppName
   location: location
-  kind: 'functionapp,linux'
+  kind: 'functionapp'
   properties: {
     siteConfig: {
-      linuxFxVersion: 'Python|3.11'
+      appSettings: [
+        {
+          name: 'FUNCTIONS_WORKER_RUNTIME'
+          value: 'python'
+        }
+        {
+          name: 'AzureWebJobsStorage'
+          value: storage.listKeys().keys[0].value
+        }
+        {
+          name: 'WEBSITE_RUN_FROM_PACKAGE'
+          value: '1'
+        }
+      ]
     }
     httpsOnly: true
   }
+  identity: {
+    type: 'SystemAssigned'
+  }
+  dependsOn: [
+    storage
+  ]
 }
 
-// App Settings
-resource appSettings 'Microsoft.Web/sites/config@2023-01-01' = {
-  parent: functionApp
-  name: 'appsettings'
-  properties: {
-    AzureWebJobsStorage: storage.listKeys().keys[0].value
-    FUNCTIONS_WORKER_RUNTIME: 'python'
-    WEBSITE_RUN_FROM_PACKAGE: '1'
-  }
-}
 output functionAppId string = functionApp.id
 output functionPrincipalId string = functionApp.identity.principalId

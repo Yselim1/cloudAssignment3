@@ -10,7 +10,7 @@ variables:
   location: 'eastus'
   storageAccountName: 'yvzstorage123'
   cosmosAccountName: 'yvz-cosmos-123'
-  appConfigName: 'yvz-appconfig-123'
+  appConfigName: 'yvz-appconfig-123-new'
   keyVaultName: 'yvz-kv-123'
   cosmosLocation: 'north europe'
 

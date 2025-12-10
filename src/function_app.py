@@ -4,7 +4,7 @@ import requests
 import os
 import logging
 import json
-import uuid  # <--- ADDED THIS
+import uuid 
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 from azure.appconfiguration import AzureAppConfigurationClient

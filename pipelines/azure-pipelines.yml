@@ -1,0 +1,58 @@
+trigger:
+- master
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  functionAppName: 'statuschecker-yavuz-001'
+  resourceGroup: 'YavuzSelim-HW-DevOps-RG'
+  location: 'westeurope'
+  storageAccountName: 'yvzstorage123'
+  cosmosAccountName: 'yvz-cosmos-123'
+  appConfigName: 'yvz-appconfig-123'
+  keyVaultName: 'yvz-kv-123'
+
+stages:
+- stage: Build
+  jobs:
+  - job: BuildFunction
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.x'
+    - script: |
+        python -m venv .venv
+        source .venv/bin/activate
+        pip install -r src/requirements.txt
+      displayName: 'Install dependencies'
+
+- stage: Deploy
+  jobs:
+  - deployment: DeployInfraAndCode
+    environment: 'dev'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: '<your-service-connection>'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                az group create -n ${{ variables.resourceGroup }} -l ${{ variables.location }}
+                az deployment group create \
+                  -g ${{ variables.resourceGroup }} \
+                  --template-file infra/main.bicep \
+                  --parameters functionAppName=${{ variables.functionAppName }} \
+                               storageAccountName=${{ variables.storageAccountName }} \
+                               cosmosAccountName=${{ variables.cosmosAccountName }} \
+                               appConfigName=${{ variables.appConfigName }} \
+                               keyVaultName=${{ variables.keyVaultName }}
+          - task: AzureFunctionApp@1
+            inputs:
+              azureSubscription: 'Azure subscription 1'
+              appType: 'functionAppLinux'
+              appName: ${{ variables.functionAppName }}
+              package: '$(System.DefaultWorkingDirectory)/src'

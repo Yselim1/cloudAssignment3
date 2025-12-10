@@ -2,7 +2,7 @@ param location string
 param functionAppName string
 param storageAccountName string
 
-// 1. Create the Storage Account here (since main.bicep passes the name)
+// 1. Storage Account
 resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   name: storageAccountName
   location: location
@@ -12,16 +12,13 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   kind: 'StorageV2'
 }
 
-//App Service Plan 
+// 2. App Service Plan (Consumption / Serverless)
 resource hostingPlan 'Microsoft.Web/serverfarms@2021-03-01' = {
   name: '${functionAppName}-plan'
   location: location
   sku: {
-    name: 'B1'      // Basic Tier (Not Free, but available)
-    tier: 'Basic'
-    size: 'B1'
-    family: 'B'
-    capacity: 1
+    name: 'Y1'          // Y1 = Consumption (Serverless)
+    tier: 'Dynamic'
   }
   kind: 'linux'
   properties: {
@@ -29,26 +26,26 @@ resource hostingPlan 'Microsoft.Web/serverfarms@2021-03-01' = {
   }
 }
 
-// 3. Create the Function App (Linux + Python + Correct Settings)
+// 3. Function App
 resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   name: functionAppName
   location: location
-  kind: 'functionapp,linux' // Fix: Must be linux
+  kind: 'functionapp,linux'
   properties: {
-    httpsOnly: true
     serverFarmId: hostingPlan.id
+    httpsOnly: true
     siteConfig: {
-      linuxFxVersion: 'PYTHON|3.11' // Fix: Match your Python version
+      linuxFxVersion: 'PYTHON|3.11'
       use32BitWorkerProcess: false
       appSettings: [
         {
           name: 'AzureWebJobsStorage'
-          // FIX: This generates the full Connection String required by Azure
+          // Connection String (Critical Fix)
           value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
         }
         {
           name: 'FUNCTIONS_WORKER_RUNTIME'
-          value: 'python' // Fix: Match your pipeline code
+          value: 'python'
         }
         {
           name: 'WEBSITE_RUN_FROM_PACKAGE'
@@ -62,5 +59,4 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   }
 }
 
-// Output the ID so main.bicep can pass it to Key Vault
 output functionPrincipalId string = functionApp.identity.principalId

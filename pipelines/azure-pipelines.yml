@@ -5,13 +5,13 @@ pool:
   name: MySelfHostedPool
 
 variables:
-  functionAppName: 'statuschecker-yavuz-001'
-  resourceGroup: 'YavuzSelim-HW-DevOps-RG-NE'
-  location: 'eastus'                         
-  storageAccountName: 'yvzstorage123'           
-  cosmosAccountName: 'yvz-cosmos-123'          
-  appConfigName: 'yvz-appconfig-123'           
-  keyVaultName: 'yvz-kv-123'                   
+  functionAppName: 'statuschecker-yavuz-001-cus'  
+  resourceGroup: 'YavuzSelim-HW-DevOps-RG-CUS'    
+  location: 'centralus'                           
+  storageAccountName: 'yvzstoragecus123'
+  cosmosAccountName: 'yvz-cosmos-cus-123'
+  appConfigName: 'yvz-appconfig-cus-123'
+  keyVaultName: 'yvz-kv-cus-123'                
 
 stages:
 - stage: Build

@@ -107,7 +107,7 @@ public class MonitorFunctions
         var record = new 
         {
             id = Guid.NewGuid().ToString(),
-            Url = url,
+            url = url,
             Status = statusText,
             StatusCode = code,
             ResponseTimeMs = stopwatch.ElapsedMilliseconds,
@@ -117,7 +117,7 @@ public class MonitorFunctions
 
         // 2. Save to Cosmos DB
         // FIX: The partition key MUST use the /url field, not the id field.
-        await _container.CreateItemAsync(record, new PartitionKey(record.Url));
+        await _container.CreateItemAsync(record, new PartitionKey(record.url));
         
         return record;
     }

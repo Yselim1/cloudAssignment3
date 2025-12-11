@@ -40,7 +40,7 @@ stages:
     # DEBUG show exactly what was built in the logs
     - script: |
         echo "Listing files in publish output:"
-        ls -R $(Build.ArtifactStagingDirectory)/publish_output
+        dir "$(Build.ArtifactStagingDirectory)\publish_output" /s /b
       displayName: 'Debug: List Publish Files'
 
 

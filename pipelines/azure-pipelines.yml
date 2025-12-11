@@ -27,15 +27,23 @@ stages:
         packageType: 'sdk'
         version: '8.x'
 
-    # Build and Publish (this creates the correct file structure)
+    # Build and Publish the Function App
     - task: DotNetCoreCLI@2
       displayName: 'Build and Publish'
       inputs:
         command: 'publish'
         projects: 'src/*.csproj'
-        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish_output'
+        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)/publish_output'
         zipAfterPublish: false
         publishWebProjects: false
+
+    # DEBUG show exactly what was built in the logs
+    - script: |
+        echo "Listing files in publish output:"
+        ls -R $(Build.ArtifactStagingDirectory)/publish_output
+      displayName: 'Debug: List Publish Files'
+
+
 
     # Zip the PUBLISHED output (Important: Do not zip the src folder directly)
     - task: ArchiveFiles@2
@@ -101,7 +109,8 @@ stages:
             displayName: 'Wait for Function App'      
 
           # Deploy Function App Code
-          - task: AzureFunctionApp@1
+          - task: AzureFunctionApp@2
+            displayName: 'Deploy Code'
             inputs:
               azureSubscription: 'pipeline1'
               appType: 'functionApp'

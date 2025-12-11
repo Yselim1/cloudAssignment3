@@ -12,15 +12,14 @@ public class MonitorFunctions
     private readonly Container _container;
     private readonly IConfiguration _configuration;
 
-    public MonitorFunctions(ILoggerFactory loggerFactory, HttpClient httpClient, CosmosClient cosmosClient, IConfiguration configuration)
+    public MonitorFunctions(ILoggerFactory loggerFactory, IHttpClientFactory httpClientFactory, CosmosClient cosmosClient, IConfiguration configuration)
     {
         _logger = loggerFactory.CreateLogger<MonitorFunctions>();
-        _httpClient = httpClient;
+        
+        _httpClient = httpClientFactory.CreateClient(); 
+        
         _configuration = configuration;
-
-        // Initialize Cosmos Container (Database: MonitorDB, Container: Results)
-        // Ensure these names match what you create in Bicep
-        _container = cosmosClient.GetContainer("MonitorDB", "Results");
+        _container = cosmosClient.GetContainer("monitoringdb", "urlstatus");
     }
 
     // --- TIMER TRIGGER: Runs every X minutes ---
@@ -30,7 +29,6 @@ public class MonitorFunctions
     {
         _logger.LogInformation($"Timer trigger executed at: {DateTime.Now}");
 
-        // Read list of URLs from App Configuration (Expected format: "Url1;Url2;Url3" or JSON)
         string urlListString = _configuration["MonitoredUrls"]; 
         if (string.IsNullOrEmpty(urlListString))
         {
@@ -52,7 +50,6 @@ public class MonitorFunctions
     {
         _logger.LogInformation("HTTP trigger processed a request.");
 
-        // Check if user wants to force a check for a specific URL
         string? manualUrl = req.Query["url"];
 
         if (!string.IsNullOrEmpty(manualUrl))
@@ -66,8 +63,9 @@ public class MonitorFunctions
         {
             // If no URL provided, return the last 10 records from Cosmos
             var query = new QueryDefinition("SELECT TOP 10 * FROM c ORDER BY c.Timestamp DESC");
-            var iterator = _container.GetItemQueryIterator<UrlStatus>(query);
-            var results = new List<UrlStatus>();
+            // CHANGE: Use dynamic instead of UrlStatus to read data
+            var iterator = _container.GetItemQueryIterator<dynamic>(query); 
+            var results = new List<dynamic>();
 
             while (iterator.HasMoreResults)
             {
@@ -82,31 +80,45 @@ public class MonitorFunctions
     }
 
     // Helper method to check URL and save to Cosmos
-    private async Task<UrlStatus> CheckAndSaveUrl(string url)
+    private async Task<object> CheckAndSaveUrl(string url)
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-        var status = new UrlStatus { Url = url, Timestamp = DateTime.UtcNow };
+        int code = 0;
+        string statusText = "Down";
 
         try
         {
-            var response = await _httpClient.GetAsync(url);
+            // Ensure URL has http/https prefix for GetAsync
+            string targetUrl = url.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? url : $"https://{url}";
+            
+            var response = await _httpClient.GetAsync(targetUrl);
             stopwatch.Stop();
 
-            status.StatusCode = (int)response.StatusCode;
-            status.ResponseTimeMs = stopwatch.ElapsedMilliseconds;
-            status.Status = response.IsSuccessStatusCode ? "Up" : "Down";
+            code = (int)response.StatusCode;
+            statusText = response.IsSuccessStatusCode ? "Up" : "Down";
         }
         catch (Exception ex)
         {
             stopwatch.Stop();
-            status.StatusCode = 0;
-            status.ResponseTimeMs = stopwatch.ElapsedMilliseconds;
-            status.Status = "Down";
             _logger.LogError($"Error checking {url}: {ex.Message}");
         }
+        
+        // 1. Define the object to save (using an anonymous type)
+        var record = new 
+        {
+            id = Guid.NewGuid().ToString(),
+            Url = url,
+            Status = statusText,
+            StatusCode = code,
+            ResponseTimeMs = stopwatch.ElapsedMilliseconds,
+            Timestamp = DateTime.UtcNow
+        };
 
-        // Save to Cosmos DB
-        await _container.CreateItemAsync(status, new PartitionKey(status.id));
-        return status;
+
+        // 2. Save to Cosmos DB
+        // FIX: The partition key MUST use the /url field, not the id field.
+        await _container.CreateItemAsync(record, new PartitionKey(record.Url));
+        
+        return record;
     }
 }

@@ -20,24 +20,40 @@ stages:
   - job: BuildFunction
     steps:
     
-    # Node.js
-    - task: NodeTool@0
+    # Use .NET 8 SDK
+    - task: UseDotNet@2
+      displayName: 'Use .NET 8 SDK'
       inputs:
-        versionSpec: '18.x'
-      displayName: 'Use Node.js 18'
+        packageType: 'sdk'
+        version: '8.x'
 
-    # Install dependencies
-    - script: |
-        cd src
-        npm install
-      displayName: 'Install Node.js dependencies'
-    
-    - powershell: |
-        $source = "$(System.DefaultWorkingDirectory)\src\*"
-        $destination = "$(System.DefaultWorkingDirectory)\functionapp.zip"
-        Write-Host "Packaging Function App..."
-        Compress-Archive -Path $source -DestinationPath $destination -Force
-      displayName: 'Package Function App (Windows)'
+    # Build and Publish (this creates the correct file structure)
+    - task: DotNetCoreCLI@2
+      displayName: 'Build and Publish'
+      inputs:
+        command: 'publish'
+        projects: 'src/*.csproj'
+        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish_output'
+        zipAfterPublish: false
+        publishWebProjects: false
+
+    # Zip the PUBLISHED output (Important: Do not zip the src folder directly)
+    - task: ArchiveFiles@2
+      displayName: 'Zip Function App'
+      inputs:
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish_output'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/functionapp.zip'
+        replaceExistingArchive: true
+
+    # Publish the zip as an artifact for the next stage
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish Artifact'
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)/functionapp.zip'
+        ArtifactName: 'drop'
+        publishLocation: 'Container'
 
 - stage: Deploy
   jobs:
@@ -48,6 +64,14 @@ stages:
         deploy:
           steps:
 
+          # Download the artifact
+          - task: DownloadBuildArtifacts@0
+            inputs:
+              buildType: 'current'
+              downloadType: 'single'
+              artifactName: 'drop'
+              downloadPath: '$(System.DefaultWorkingDirectory)'
+
           # Deploy Bicep Infrastructure
           - task: AzureCLI@2
             inputs:
@@ -55,27 +79,18 @@ stages:
               scriptType: 'ps'
               scriptLocation: 'inlineScript'
               inlineScript: |
-                $rg = "$(resourceGroup)"
-                $location = "$(location)"
-                $functionAppName = "$(functionAppName)"
-                $storageAccountName = "$(storageAccountName)"
-                $cosmosAccountName = "$(cosmosAccountName)"
-                $appConfigName = "$(appConfigName)"
-                $keyVaultName = "$(keyVaultName)"
-                $tenantObjectId = az account show --query tenantId -o tsv
-                $cosmosLocation = "$(cosmosLocation)"
                 az deployment group create `
-                  -g $rg `
-                  --template-file infra/main.bicep `
-                  --parameters `
-                    functionAppName=$functionAppName `
-                    storageAccountName=$storageAccountName `
-                    cosmosAccountName=$cosmosAccountName `
-                    appConfigName=$appConfigName `
-                    tenantObjectId=$tenantObjectId `
-                    cosmosLocation=$cosmosLocation `
-                    keyVaultName=$keyVaultName `
-                  --mode Incremental
+                   -g "$(resourceGroup)" `
+                   --template-file infra/main.bicep `
+                   --parameters functionAppName=$(functionAppName) `
+                                storageAccountName=$(storageAccountName) `
+                                cosmosAccountName=$(cosmosAccountName) `
+                                appConfigName=$(appConfigName) `
+                                tenantObjectId=$(az account show --query tenantId -o tsv) `
+                                cosmosLocation="$(cosmosLocation)" `
+                                keyVaultName=$(keyVaultName) `
+                   --mode Incremental
+
           # Wait for Function App host to initialize
           - task: PowerShell@2
             inputs:
@@ -91,6 +106,5 @@ stages:
               azureSubscription: 'pipeline1'
               appType: 'functionApp'
               appName: '$(functionAppName)'
-              package: '$(System.DefaultWorkingDirectory)/functionapp.zip'
-              runtimeStack: 'NODE|18'
+              package: '$(System.DefaultWorkingDirectory)/drop/functionapp.zip'
               deploymentMethod: 'runFromPackage'

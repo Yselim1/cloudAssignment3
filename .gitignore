@@ -1,9 +1,2 @@
-src/__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-env/
-venv/
-src/local.settings.json
-src/.vscode/
-*.bicep.lock.json
+src/bin/*
+src/obj/*

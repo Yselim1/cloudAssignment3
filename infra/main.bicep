@@ -10,17 +10,7 @@ param appConfigName string
 param tenantObjectId string
 param cosmosLocation string
 
-// Function App
-module functionApp './functionApp.bicep' = {
-  name: 'functionApp'
-  params: {
-    location: location
-    functionAppName: functionAppName
-    storageAccountName: storageAccountName
-  }
-}
-
-// Cosmos DB
+// 1. Cosmos DB 
 module cosmos './cosmos.bicep' = {
   name: 'cosmos'
   params: {
@@ -29,7 +19,7 @@ module cosmos './cosmos.bicep' = {
   }
 }
 
-// App Configuration
+// 2. App Configuration 
 module appConfig './appConfig.bicep' = {
   name: 'appConfig'
   params: {
@@ -38,7 +28,23 @@ module appConfig './appConfig.bicep' = {
   }
 }
 
-// Key Vault (depends on function app identity)
+// 3. Function App 
+module functionApp './functionApp.bicep' = {
+  name: 'functionApp'
+  params: {
+    location: location
+    functionAppName: functionAppName
+    storageAccountName: storageAccountName
+    appConfigName: appConfigName
+    cosmosAccountName: cosmosAccountName
+  }
+  dependsOn: [
+    cosmos
+    appConfig
+  ]
+}
+
+// 4. Key Vault 
 module keyVault './keyVault.bicep' = {
   name: 'keyVault'
   params: {

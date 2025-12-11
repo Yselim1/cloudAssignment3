@@ -46,7 +46,7 @@ public class MonitorFunctions
 
     // --- HTTP TRIGGER: Manual Check or Query ---
     [Function("ManualCheck")]
-    public async Task<HttpResponseData> RunHttp([HttpTrigger(AuthorizationLevel.Function, "get", "post")] HttpRequestData req)
+    public async Task<HttpResponseData> RunHttp([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
     {
         _logger.LogInformation("HTTP trigger processed a request.");
 

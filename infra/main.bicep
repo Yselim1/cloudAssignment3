@@ -10,7 +10,7 @@ param appConfigName string
 param tenantObjectId string
 param cosmosLocation string
 
-var existingPlanName = 'EastUSPlan'
+param existingPlanName string = 'EastUSPlan'
 
 // 1. Cosmos DB 
 module cosmos './cosmos.bicep' = {

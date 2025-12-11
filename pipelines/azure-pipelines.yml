@@ -49,7 +49,7 @@ stages:
     - task: ArchiveFiles@2
       displayName: 'Zip Function App'
       inputs:
-        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish_output'
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish_output/src'
         includeRootFolder: false
         archiveType: 'zip'
         archiveFile: '$(Build.ArtifactStagingDirectory)/functionapp.zip'

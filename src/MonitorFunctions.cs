@@ -48,7 +48,7 @@ public class MonitorFunctions
     [Function("ManualCheck")]
     public async Task<HttpResponseData> RunHttp([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
     {
-        _logger.LogInformation("HTTP trigger processed a request.");
+        _logger.LogInformation("HTTP trigger processed a request. ");
 
         string? manualUrl = req.Query["url"];
 
